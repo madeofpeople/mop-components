@@ -1,0 +1,40 @@
+@use "../../design-tokens/mixins/teasers";
+
+.event-teaser {
+
+  @include teasers.teaser();
+  
+  &--past {
+
+    background-color: var(--color-event-gray-mid, #aaa);
+
+
+    .event-teaser__content {
+
+      &::after {
+        position: absolute;
+        box-sizing: border-box;
+        content: 'Past Event';
+        padding: 1rem 0.5rem;
+        font-size: 1.2rem;
+        letter-spacing: 1;
+        width: 100%;
+        text-align: center;
+        vertical-align: middle;
+        background-color: rgba(0, 0, 0, 0.9);
+        color: var(--color-gray--lightest, #fff);
+        font-family: var(--font-impact-label-reversed), monospace;
+        bottom: 0.5rem;
+        left: 0rem;
+      }
+    }
+
+    .event-teaser__title {
+      bottom: 4rem;
+    }
+
+    .event-teaser__image {
+      opacity: 0.25;
+    }
+  }
+}

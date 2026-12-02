@@ -1,0 +1,8 @@
+@mixin panel-shadow() {
+    box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.3);
+}
+
+@mixin inverted() {
+    background-color: var(--color-gray-6);
+    color: var(--color-gray-2);
+}

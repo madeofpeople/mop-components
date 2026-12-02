@@ -1,0 +1,31 @@
+---
+import styles from './announcement-tout.scss?url';
+import Image, { type ImageData } from '../image/image.astro';
+
+interface Props {
+  image?: ImageData;
+  showToast?: boolean;
+  variant?: 'default' | 'secondary';
+  class?: string;
+  editorShell?: boolean;
+  loadStyles?: boolean;
+}
+
+const {
+  image, showToast = Astro.slots.has('toast'), variant = 'default', class: className, editorShell = false, loadStyles = true,
+} = Astro.props;
+if (!['default', 'secondary'].includes(variant)) throw new Error('Announcement tout: invalid variant.');
+---
+{loadStyles && <link rel="stylesheet" href={styles} />}
+<div data-component="mop/announcement-tout" data-editor-root={editorShell ? '' : undefined}
+  class:list={['announcement-tout', variant === 'secondary' && 'announcement-tout--secondary', className]}>
+  <div class="announcement-tout__image-wrapper">
+    <slot name="image">
+      {image && <Image {...image} alt="" class="announcement-tout__image" loading="eager" loadStyles={false} />}
+    </slot>
+  </div>
+  {showToast && <div class="announcement-tout__toast" data-editor-area={editorShell ? 'toast' : undefined}>
+    <slot name="toast" />
+  </div>}
+  <div class="announcement-tout__content" data-editor-area={editorShell ? 'content' : undefined}><slot /></div>
+</div>

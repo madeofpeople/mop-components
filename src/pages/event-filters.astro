@@ -1,0 +1,6 @@
+---
+import EventFilters from '../components/event-filters/event-filters.astro';
+---
+<EventFilters id="example-listing" pageKey="example-page" action="/events" date="upcoming" type="" order="asc" after="" before=""
+  names={{date: 'date', type: 'type', order: 'order', after: 'after', before: 'before'}}
+  types={[{ value: 'example', label: 'Example type' }]} clearUrl="/events" />

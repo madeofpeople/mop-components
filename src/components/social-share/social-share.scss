@@ -1,0 +1,37 @@
+social-share {
+  position: relative;
+  display: block;
+}
+
+.social-links__actuator {
+  align-items: center;
+  display: inline-flex;
+  gap: 0.4rem;
+  cursor: pointer;
+}
+
+.social-links__actuator svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.social-links__actuator[hidden],
+.social-links__list[hidden] {
+  display: none;
+}
+
+.social-links__list ul {
+  display: flex;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+social-share:has(.social-links__actuator:not([hidden])) .social-links__list {
+  position: absolute;
+  z-index: 55;
+  padding: 1rem;
+  background: var(--color-ui-panel, #fff);
+  box-shadow: 2px 2px 4px #0000001a;
+}

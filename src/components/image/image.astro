@@ -1,0 +1,72 @@
+---
+import stylesHref from './image.scss?url';
+
+export interface ImageVariant {
+  src: string;
+  width: number;
+  height: number;
+}
+
+export interface ImageData {
+  src: string;
+  alt: string;
+  width?: number;
+  height?: number;
+  srcset?: string;
+  sizes?: string;
+  caption?: string;
+  /** HTML supplied by a trusted, sanitized content source. */
+  trustedCaptionHtml?: string;
+  href?: string;
+  target?: string;
+  rel?: string;
+  lightboxSrc?: string;
+  lightboxWidth?: number;
+  lightboxHeight?: number;
+  imageStyle?: Record<string, string | number | undefined>;
+  layoutStyle?: Record<string, string | number | undefined>;
+  class?: string;
+  variants?: { medium?: ImageVariant; large?: ImageVariant; full?: ImageVariant };
+}
+
+interface Props extends ImageData {
+  figure?: boolean;
+  loading?: 'lazy' | 'eager';
+  decoding?: 'async' | 'sync' | 'auto';
+  loadStyles?: boolean;
+  editorBind?: string;
+}
+
+const {
+  src, alt, width, height, srcset, sizes, caption, trustedCaptionHtml,
+  href, target, rel, lightboxSrc, lightboxWidth, lightboxHeight,
+  imageStyle = {}, layoutStyle = {}, class: className = '',
+  figure = false, loading = 'lazy', decoding = 'async', loadStyles = true, editorBind,
+} = Astro.props;
+if (!src) throw new Error('Image: a source URL is required.');
+if (caption && trustedCaptionHtml) throw new Error('Image: provide either plain text or trusted HTML for the caption.');
+const hasCaption = Boolean(caption || trustedCaptionHtml);
+const Link = href ? 'a' : Fragment;
+const linkProps = href ? { href, target, rel } : {};
+const styleOrUndefined = (style: Record<string, string | number | undefined>) =>
+  Object.values(style).some((value) => value !== undefined && value !== '') ? style : undefined;
+const combinedStyle = { ...imageStyle, ...(!href ? layoutStyle : {}) };
+---
+{loadStyles && <link rel="stylesheet" href={stylesHref} />}
+{hasCaption || figure ? (
+  <figure class:list={['mop-image', className]} style={styleOrUndefined(layoutStyle)}>
+    <Link {...linkProps}>
+      <img src={src} alt={alt} {width} {height} {srcset} {sizes} {loading} {decoding} data-editor-bind={editorBind}
+        style={styleOrUndefined(imageStyle)} data-lightbox-src={lightboxSrc}
+        data-lightbox-width={lightboxWidth} data-lightbox-height={lightboxHeight} />
+    </Link>
+    {trustedCaptionHtml ? <figcaption set:html={trustedCaptionHtml} /> : caption && <figcaption>{caption}</figcaption>}
+  </figure>
+) : (
+  <Link {...linkProps} {...(href ? { style: styleOrUndefined(layoutStyle) } : {})}>
+    <img class:list={['mop-image', className]} src={src} alt={alt} {width} {height} {srcset} {sizes} data-editor-bind={editorBind}
+      {loading} {decoding} style={styleOrUndefined(combinedStyle)}
+      data-lightbox-src={lightboxSrc} data-lightbox-width={lightboxWidth}
+      data-lightbox-height={lightboxHeight} />
+  </Link>
+)}

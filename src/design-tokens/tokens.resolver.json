@@ -1,0 +1,127 @@
+{
+  "$schema": "https://www.designtokens.org/schemas/2025.10/resolver.json",
+  "name": "Made of People",
+  "version": "2025.10",
+  "sets": {
+    "palette": {
+      "sources": [
+        {
+          "palette": {
+            "$type": "color",
+            "blue": {
+              "light": {
+                "$value": {
+                  "colorSpace": "srgb",
+                  "components": [0.5411764705882353, 0.7058823529411765, 0.9725490196078431]
+                }
+              },
+              "dark": {
+                "$value": {
+                  "colorSpace": "srgb",
+                  "components": [0.0784313725490196, 0.36470588235294116, 0.6274509803921569]
+                }
+              }
+            },
+            "gray": {
+              "100": {
+                "$value": {
+                  "colorSpace": "srgb",
+                  "components": [0.10196078431372549, 0.10196078431372549, 0.10196078431372549]
+                }
+              },
+              "200": {
+                "$value": {
+                  "colorSpace": "srgb",
+                  "components": [0.13333333333333333, 0.13333333333333333, 0.13333333333333333]
+                }
+              },
+              "300": {
+                "$value": {
+                  "colorSpace": "srgb",
+                  "components": [0.2, 0.2, 0.2]
+                }
+              },
+              "500": {
+                "$value": {
+                  "colorSpace": "srgb",
+                  "components": [0.5333333333333333, 0.5333333333333333, 0.5333333333333333]
+                }
+              },
+              "600": {
+                "$value": {
+                  "colorSpace": "srgb",
+                  "components": [0.6666666666666666, 0.6666666666666666, 0.6666666666666666]
+                }
+              },
+              "900": {
+                "$value": {
+                  "colorSpace": "srgb",
+                  "components": [0.9529411764705882, 0.9529411764705882, 0.9529411764705882]
+                }
+              },
+              "white": {
+                "$value": {
+                  "colorSpace": "srgb",
+                  "components": [1, 1, 1]
+                }
+              }
+            },
+            "red": {
+              "light": {
+                "$value": {
+                  "colorSpace": "srgb",
+                  "components": [0.9490196078431372, 0.5450980392156862, 0.5098039215686274]
+                }
+              },
+              "dark": {
+                "$value": {
+                  "colorSpace": "srgb",
+                  "components": [0.6352941176470588, 0.11372549019607843, 0.11372549019607843]
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "modifiers": {
+    "theme": {
+      "default": "dark",
+      "contexts": {
+        "dark": [
+          {
+            "color": {
+              "$type": "color",
+              "accent": { "$value": "{palette.blue.light}" },
+              "link": { "$value": "{palette.blue.light}" },
+              "page-bg": { "$value": "{palette.gray.100}" },
+              "text": { "$value": "{palette.gray.900}" },
+              "filters-panel": { "$value": "{palette.gray.300}" },
+              "error": { "$value": "{palette.red.light}" },
+              "gray-4": { "$value": "{palette.gray.600}" }
+            }
+          }
+        ],
+        "light": [
+          {
+            "color": {
+              "$type": "color",
+              "accent": { "$value": "{palette.blue.dark}" },
+              "link": { "$value": "{palette.blue.dark}" },
+              "page-bg": { "$value": "{palette.gray.white}" },
+              "text": { "$value": "{palette.gray.200}" },
+              "filters-panel": { "$value": "{palette.gray.900}" },
+              "error": { "$value": "{palette.red.dark}" },
+              "gray-4": { "$value": "{palette.gray.500}" }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "resolutionOrder": [
+    { "$ref": "#/sets/palette" },
+    { "$ref": "#/modifiers/theme" }
+  ]
+}

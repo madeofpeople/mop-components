@@ -1,0 +1,27 @@
+.mop-image {
+  max-width: 100%;
+  object-fit: contain;
+}
+
+figure.mop-image:not(.gallery__image):not(:where(gallery-listing *)) {
+  border: 1rem solid white;
+  margin: 1.5rem 0;
+  display: inline-block;
+  background-color: #fff;
+  box-shadow: 3px 3px 12px #00000033;
+
+  img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border: 1px solid #efefef;
+  }
+
+  figcaption {
+    display: block;
+    line-height: 1.5;
+    padding: 1rem 0.5rem 0.5rem;
+    font-size: 0.875rem;
+    color: var(--color-gray--darkest, #222);
+  }
+}

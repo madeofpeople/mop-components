@@ -1,0 +1,103 @@
+@use "../../design-tokens/breakpoints";
+@use "../../design-tokens/mixins/visibility";
+@use "../../design-tokens/mixins/layout";
+@use "../../design-tokens/mixins/slider";
+@use "../pagination/pagination.scss";
+@use "blaze-slider/dist/blaze.css";
+
+$event-teaser-out-duration: 0.2s;
+$event-teaser-in-duration: 0.2s;
+$stagger-count: 22;
+$stagger-step: 23ms;
+
+  @keyframes event-teaser-in {
+    from {
+      opacity: 0;
+      transform: translate3d(40rem, 0, 0);
+      filter: blur(0.35rem);
+    }
+
+    to {
+      opacity: 1;
+      transform: translate3d(0rem, 0, 0);
+      filter: blur(0);
+    }
+  }
+
+  @keyframes event-teaser-out {
+    from {
+      opacity: 1;
+      transform: translate3d(0rem, 0, 0);
+      filter: blur(0);
+    }
+
+    to {
+      opacity: 0;
+      transform: translate3d(-40rem, 0, 0);
+      filter: blur(0.35rem);
+    }
+  }
+
+event-listing[data-component="mop/event-listing"] .event-teaser {
+  position: relative;
+  overflow: hidden;
+  opacity: 1;
+  filter: blur(0);
+  transform: translate3d(0, 0, 0);
+  transition-property: transform, opacity, filter, box-shadow, border;
+  transition-duration: $event-teaser-out-duration;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-delay: 0ms;
+}
+
+event-listing[data-component="mop/event-listing"].htmx-swapping .event-teaser,
+.htmx-swapping event-listing[data-component="mop/event-listing"] .event-teaser {
+  animation: event-teaser-out $event-teaser-out-duration cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+event-listing[data-component="mop/event-listing"].htmx-added .event-teaser,
+.htmx-added event-listing[data-component="mop/event-listing"] .event-teaser {
+  animation: event-teaser-in $event-teaser-in-duration cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.event-listing {
+  display: block;
+
+  .event-listing__heading {
+    margin: 0 0 1rem 2rem;
+  }
+
+  &.card-grid {
+    .teaser-list {
+      @include layout.card-grid-4();
+    }
+
+    &.grid-3 .teaser-list {
+      @include layout.card-grid-3();
+    }
+
+    &.grid-4 .teaser-list {
+      @include layout.card-grid-4();
+    }
+
+  }
+
+  &.blaze-slider {
+    @include slider.slider;
+
+    &.few-items .blaze-track {
+      --slide-width: min(100%, 24rem);
+    }
+  }
+
+  .teaser-list {
+    p {
+      hyphens: auto;
+      white-space: wrap;
+    }
+
+    .events__count {
+      grid-column: 1 / -1;
+    }
+  }
+}

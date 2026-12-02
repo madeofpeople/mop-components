@@ -1,0 +1,3 @@
+@use './button-rules' as rules;
+
+.button { @include rules.standard; }

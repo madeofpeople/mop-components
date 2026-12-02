@@ -1,0 +1,215 @@
+.block-editor-iframe__body.editor-styles-wrapper .wp-block-group.gallery {
+  box-sizing: border-box;
+  width: calc(100% + 4rem);
+  max-width: none;
+  margin-left: -2rem;
+  margin-right: -2rem;
+
+  > p,
+  > .wp-block-mop-galleries-gallery {
+    box-sizing: border-box;
+    width: auto;
+    max-width: none;
+  }
+
+  > h2 {
+    box-sizing: border-box;
+    width: fit-content;
+    max-width: 100%;
+    margin: 0;
+  }
+
+  > .wp-block-mop-galleries-gallery.mop-gallery-editor > gallery-listing.gallery {
+    margin-left: 0;
+    margin-right: 0;
+  }
+}
+
+.block-editor-iframe__body.editor-styles-wrapper .wp-block-mop-galleries-gallery {
+  &.mop-gallery-editor:not(.mop-gallery--paged-grid):not(.mop-gallery--masonry) > gallery-listing {
+    display: block;
+    margin-left: -2rem;
+    margin-right: -2rem;
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+    background-color: var(--color-gray--darkest, #222);
+
+    .blaze-container {
+      position: relative;
+    }
+
+    .blaze-track-container {
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .blaze-track {
+      display: flex;
+      box-sizing: border-box;
+      gap: 2rem;
+      align-items: center;
+      padding: 0 1rem;
+      touch-action: auto;
+
+      > .wp-block-image {
+        flex: 0 0 auto;
+        height: 400px;
+        width: auto;
+        min-width: 0;
+        margin-block-start: 0;
+        margin-block-end: 0;
+
+        figure {
+          margin: 0;
+          padding: 0;
+          height: 100%;
+        }
+      }
+    }
+
+    .blaze-track > .wp-block-image img {
+      display: block;
+      // Gutenberg sets inline height:auto on core/image.
+      height: 100% !important;
+      width: auto;
+      max-width: none;
+      object-fit: contain;
+    }
+
+    .blaze-prev,
+    .blaze-next {
+      position: absolute;
+      top: 40%;
+      width: 2rem;
+      height: 2rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      background-color: var(--color-link, #145da0);
+      color: var(--color-page-bg, #fff);
+
+      > span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      &::after {
+        font-size: 2rem;
+        line-height: 0.875;
+      }
+
+      &:disabled {
+        visibility: hidden;
+      }
+    }
+
+    .blaze-prev {
+      left: 0;
+
+      &::after {
+        content: '\2039';
+      }
+    }
+
+    .blaze-next {
+      right: 0;
+
+      &::after {
+        content: '\203a';
+      }
+    }
+
+    .blaze-slide-dots {
+      margin: 1.5rem 0 3rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+
+      .blaze-slide-dot {
+        width: 0.625rem;
+        height: 0.625rem;
+        padding: 0;
+        border-radius: 50%;
+        border: 2px var(--color-accent, #888) solid;
+        background: transparent;
+
+        &.is-active {
+          background: var(--color-accent, #888);
+        }
+      }
+    }
+
+    .gallery-item--ghost {
+      opacity: 0;
+      pointer-events: none;
+      user-select: none;
+    }
+    .gallery-item {
+      height: 400px;
+      min-width: fit-content;
+
+      > a,
+      > figure,
+      > img {
+        display: block;
+        height: 100%;
+        width: auto;
+      }
+
+      img {
+        display: block;
+        height: 100%;
+        width: auto;
+        max-width: none;
+        object-fit: contain;
+      }
+    }
+  }
+
+  &.mop-gallery-editor.mop-gallery--captioned:not(.mop-gallery--paged-grid) > gallery-listing .blaze-track {
+    align-items: flex-start;
+
+    > .wp-block-image {
+      display: table;
+      height: auto;
+
+      img {
+        height: 400px !important;
+      }
+
+      figcaption {
+        display: table-caption;
+        caption-side: bottom;
+        padding: 0.75rem 0;
+        margin: 0;
+        color: var(--color-gray--lightest, #fff);
+        overflow-wrap: anywhere;
+      }
+    }
+  }
+
+  &.mop-gallery--paged-grid gallery-listing .images {
+    box-sizing: border-box;
+    min-height: var(--gallery-paged-grid-min-height, 0);
+    align-content: start;
+
+    > .wp-block {
+      margin-block: 0;
+    }
+
+    > .block-list-appender {
+      grid-column: 1 / -1;
+      height: auto;
+    }
+  }
+}

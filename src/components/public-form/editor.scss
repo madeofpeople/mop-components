@@ -1,0 +1,16 @@
+.mop-forms-preview-notice {
+  font-size: 0.875em;
+}
+
+.mop-forms-editor-preview {
+  border: 0;
+  margin: 0;
+  min-width: 0;
+  padding: 0;
+  opacity: 0.8;
+  cursor: not-allowed;
+}
+
+.mop-forms-editor-preview .mop-public-form {
+  pointer-events: none;
+}

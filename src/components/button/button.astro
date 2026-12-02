@@ -1,0 +1,22 @@
+---
+import styles from './button.scss?url';
+
+interface Props {
+  tag?: 'a' | 'button';
+  href?: string;
+  target?: string;
+  rel?: string;
+  title?: string;
+  type?: 'button' | 'submit' | 'reset';
+  class?: string;
+  editorBind?: string;
+  loadStyles?: boolean;
+}
+
+const { tag = 'a', href, target, rel, title, type = 'button', class: className, editorBind, loadStyles = true } = Astro.props;
+if (!['a', 'button'].includes(tag)) throw new Error('Button: invalid element.');
+---
+{loadStyles && <link rel="stylesheet" href={styles} />}
+{tag === 'button'
+  ? <button class:list={['button', className]} data-editor-bind={editorBind} {type} {title}><slot /></button>
+  : <a class:list={['button', className]} data-editor-bind={editorBind} {href} {target} {rel} {title}><slot /></a>}

@@ -1,0 +1,6 @@
+---
+import Gallery from '../../components/gallery/gallery.astro';
+import editorStyles from '../../components/gallery/editor.scss?url';
+---
+<link rel="stylesheet" href={editorStyles} data-editor-style />
+<Gallery editorShell>__EDITOR_SLOT_CONTENT__</Gallery>

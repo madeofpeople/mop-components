@@ -1,0 +1,49 @@
+@use "../../design-tokens/mixins/ui";
+
+@mixin base {
+    border-radius: 0;
+    border: 1px var(--color-link, #145da0) solid;
+    color: var(--color-gray--lightest, #fff);
+    background-color: var(--color-link, #145da0);
+    display: inline-block;
+    padding: 0.5rem 1rem;
+    vertical-align: bottom;
+    cursor: pointer;
+    font-family: var(--font-impact-label-reversed), monospace;
+    font-size: 1.12rem;
+    line-height: 1.25;
+    text-decoration: none;
+}
+
+@mixin hover {
+    background-color: var(--color-page-bg, #fff);
+    color: var(--color-link, #145da0);
+}
+
+@mixin reversed {
+    background-color: var(--color-link, #145da0);
+    color: var(--color-page-bg, #fff);
+}
+
+@mixin reversed-hover {
+    background-color: var(--color-page-bg, #fff);
+    border-color: var(--color-link, #145da0);
+    color: var(--color-link, #145da0);
+}
+
+@mixin dark {
+    @include ui.inverted();
+}
+
+@mixin dark-hover {
+    background-color: var(--color-accent, #145da0);
+    border-color: var(--color-accent, #145da0);
+    color: var(--color-page-bg, #fff);
+}
+
+@mixin standard {
+    @include base;
+    &:hover {
+        @include hover;
+    }
+}

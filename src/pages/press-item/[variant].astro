@@ -1,0 +1,12 @@
+---
+import PressItem from '../../components/press-item/press-item.astro';
+import fixtures from '../../components/press-item/press-item.fixture.js';
+import editorStyles from '../../components/press-item/editor.scss?url';
+
+export function getStaticPaths() {
+  return Object.entries(fixtures).map(([variant, props]) => ({ params: { variant }, props }));
+}
+const editor = Astro.params.variant === 'editor';
+---
+{editor && <link rel="stylesheet" href={editorStyles} data-editor-style />}
+{editor ? <PressItem editorShell /> : <PressItem date="2024-09-10" title="Press coverage" source="Example publication" sourceUrl="https://example.com/" />}

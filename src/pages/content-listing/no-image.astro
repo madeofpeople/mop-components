@@ -1,0 +1,7 @@
+---
+import ContentListing from '../../components/content-listing/content-listing.astro';
+import { items } from '../../components/content-listing/content-listing.fixture.js';
+const article = items[1];
+if (article.kind !== 'content') throw new Error('Content listing fixture requires a content item.');
+---
+<ContentListing id="content-listing-no-image" items={[{ ...article, card: { ...article.card, featuredImage: null } }]} />

@@ -1,0 +1,30 @@
+---
+import Hero from '../../components/hero/hero.astro';
+import fixtures from '../../components/hero/hero.fixture.js';
+import editorStyles from '../../components/hero/editor.scss?url';
+
+export function getStaticPaths() {
+  return Object.entries(fixtures).map(([variant, props]) => ({ params: { variant }, props }));
+}
+
+const { variant } = Astro.props;
+const editor = Astro.params.variant === 'editor';
+const render = Astro.params.variant === 'render';
+const image = {
+  src: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="1200" height="600"%3E%3Crect width="100%25" height="100%25" fill="%23ddd"/%3E%3C/svg%3E',
+  alt: '',
+  width: 1200,
+  height: 600,
+};
+---
+{editor && <link rel="stylesheet" href={editorStyles} data-editor-style />}
+{editor ? (
+  <Hero variant={variant} editorShell>
+    <Fragment slot="image">__EDITOR_SLOT_IMAGE__</Fragment>
+    __EDITOR_SLOT_CONTENT__
+  </Hero>
+) : (
+  <Hero variant={variant} image={image}>
+    {render ? '__MOP_HERO_CONTENT__' : <h2>Hero heading</h2>}
+  </Hero>
+)}

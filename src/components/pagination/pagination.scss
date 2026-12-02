@@ -1,0 +1,40 @@
+@use '../button/button-rules' as rules;
+
+.pagination ul {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    list-style: none;
+    padding: 0;
+    gap: 0.5rem;
+    margin: 1rem 0;
+}
+
+.pagination li {
+    margin: 0;
+    padding: 0;
+}
+
+.pagination a {
+    @include rules.base;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.25rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 2px;
+    transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.pagination a:hover,
+.pagination a:focus-visible {
+    @include rules.hover;
+}
+
+.pagination a.is-current,
+.pagination a[aria-current='page'] {
+    font-weight: 700;
+    background-color: var(--color-accent, var(--color-link, #1f6ea7));
+    border-color: var(--color-accent, var(--color-link, #1f6ea7));
+    color: var(--color-page-bg, #fff);
+}

@@ -1,0 +1,16 @@
+---
+import PublicForm from '../components/public-form/public-form.astro';
+import editorStyles from '../components/public-form/editor.scss?url';
+const form = {
+  slug: 'fixture', title: 'Public form', submit_label: 'Send',
+  success_message: 'Your form was submitted.', error_message: 'Could not submit the form.',
+  fields: [
+    { name: 'text', label: 'Text', type: 'text' as const },
+    { name: 'email', label: 'Email', type: 'email' as const },
+    { name: 'textarea', label: 'Message', type: 'textarea' as const },
+    { name: 'select', label: 'Choice', type: 'select' as const, options: [{ value: 'sample', label: 'Sample' }] },
+  ],
+};
+---
+<link rel="stylesheet" href={editorStyles} data-editor-style />
+<PublicForm id="mop-form-fixture" form={form} action="/form-submit" returnUrl="https://example.org/" />

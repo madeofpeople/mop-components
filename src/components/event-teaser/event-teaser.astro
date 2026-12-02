@@ -1,0 +1,40 @@
+---
+import stylesHref from './event-teaser.scss?url';
+import Image from '../image/image.astro';
+import type { ImageData } from '../image/image.astro';
+
+export interface EventTeaserItem {
+  href: string;
+  title: string;
+  isPastEvent?: boolean;
+  startLabelDate?: string;
+  startLabelTime?: string;
+  startDateTime?: string;
+  featuredImage?: Pick<ImageData, 'src' | 'alt' | 'width' | 'height' | 'srcset' | 'sizes'> | null;
+}
+
+interface Props extends EventTeaserItem {
+  includeStyles?: boolean;
+}
+
+const {
+  href, title, isPastEvent = false, startLabelDate = '', startLabelTime = '',
+  startDateTime = '', featuredImage = null, includeStyles = true,
+} = Astro.props;
+---
+{includeStyles && <link rel="stylesheet" href={stylesHref} />}
+<article class:list={['event-teaser', 'events', { 'event-teaser--past': isPastEvent }]} data-component="mop/event-teaser">
+  <a href={href}>
+    {featuredImage && (
+      <Image {...featuredImage} class="event-teaser__image" loadStyles={false} />
+    )}
+    <div class="event-teaser__content">
+      {(startLabelDate || startLabelTime) && (
+        <time class="event-teaser__date" datetime={startDateTime}>
+          <span> {startLabelDate} </span><span> @ {startLabelTime}</span>
+        </time>
+      )}
+      <h3 class="event-teaser__title">{title}</h3>
+    </div>
+  </a>
+</article>

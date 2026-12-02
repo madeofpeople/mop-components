@@ -1,0 +1,30 @@
+---
+import AnnouncementTout from '../../components/announcement-tout/announcement-tout.astro';
+import fixtures from '../../components/announcement-tout/announcement-tout.fixture.js';
+import editorStyles from '../../components/announcement-tout/editor.scss?url';
+
+export function getStaticPaths() {
+  return Object.entries(fixtures).map(([variant, props]) => ({ params: { variant }, props }));
+}
+
+const { variant } = Astro.props;
+const editor = Astro.params.variant === 'editor';
+const render = Astro.params.variant === 'render';
+const image = {
+  src: '/example.jpg', alt: '', width: 1200, height: 600,
+};
+---
+{editor && <link rel="stylesheet" href={editorStyles} data-editor-style />}
+{editor ? (
+  <AnnouncementTout {variant} editorShell>
+    <Fragment slot="image">__EDITOR_SLOT_IMAGE__</Fragment>
+    <Fragment slot="toast">__EDITOR_SLOT_CONTENT__</Fragment>
+    __EDITOR_SLOT_CONTENT__
+  </AnnouncementTout>
+) : (
+  <AnnouncementTout {variant} image={render ? image : undefined}>
+    <h2 slot="toast">Announcement</h2>
+    <h2>News</h2>
+    <p>Details about the announcement.</p>
+  </AnnouncementTout>
+)}

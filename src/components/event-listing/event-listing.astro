@@ -1,0 +1,100 @@
+---
+import EventTeaser, { type EventTeaserItem } from '../event-teaser/event-teaser.astro';
+import EventFilters, { type EventFiltersProps } from '../event-filters/event-filters.astro';
+import listingStyles from './event-listing.scss?url';
+import teaserStyles from '../event-teaser/event-teaser.scss?url';
+
+export interface EventListingProps {
+  items: EventTeaserItem[];
+  id: string;
+  class?: string;
+  showHeading?: boolean;
+  showAction?: boolean;
+  editorShell?: boolean;
+  countLabel?: string;
+  variant?: 'grid' | 'slider' | 'paged-grid';
+  gridColumns?: 'grid-3' | 'grid-4';
+  slidesPerPage?: number;
+  slidesPerPageXs?: number;
+  slidesPerPageSm?: number;
+  slidesPerPageMd?: number;
+  slidesPerPageLg?: number;
+  page?: number;
+  totalPages?: number;
+  pageUrls?: string[];
+  partialPageUrls?: string[];
+  filters?: EventFiltersProps;
+}
+interface Props extends EventListingProps {}
+
+const {
+  items, id, class: className, showHeading = Astro.slots.has('heading'),
+  showAction = Astro.slots.has('action'), editorShell = false, countLabel = '', variant = 'grid', gridColumns = 'grid-4',
+  slidesPerPage = 1, slidesPerPageXs = 2, slidesPerPageSm = 3,
+  slidesPerPageMd = 4, slidesPerPageLg = 3.5, page = 1, totalPages = 1,
+  pageUrls = [], partialPageUrls, filters,
+} = Astro.props;
+const isSlider = variant === 'slider';
+const showPagination = variant === 'paged-grid' && totalPages > 1;
+if (showPagination && pageUrls.length !== totalPages) {
+  throw new Error('Event listing requires a URL for every page.');
+}
+if (partialPageUrls && partialPageUrls.length !== pageUrls.length) {
+  throw new Error('Event listing requires a partial URL for every page.');
+}
+---
+<link rel="stylesheet" href={listingStyles} />
+<link rel="stylesheet" href={teaserStyles} />
+<event-listing id={id} data-component="mop/event-listing"
+  data-slides-per-page={slidesPerPage} data-slides-per-page-xs={slidesPerPageXs}
+  data-slides-per-page-sm={slidesPerPageSm} data-slides-per-page-md={slidesPerPageMd}
+  data-slides-per-page-lg={slidesPerPageLg}
+  class:list={['event-listing', className, isSlider ? 'blaze-slider' : 'card-grid', !isSlider && gridColumns, isSlider && items.length < 3 && 'few-items']}>
+  {showHeading && <div class="event-listing__heading" data-editor-area={editorShell ? 'heading' : undefined}><slot name="heading" /></div>}
+  {filters && <EventFilters {...filters} />}
+  {countLabel && <p class="event-listing__count events__count">{countLabel}</p>}
+  {isSlider ? (
+    <div class="blaze-container">
+      <div class="blaze-track-container">
+        <section class="teaser-list blaze-track" role="region" aria-label="Event results">
+          {items.map((item) => <EventTeaser {...item} includeStyles={false} />)}
+          {items.length === 0 && <p class="event-listing__empty">No events found.</p>}
+        </section>
+      </div>
+      <button type="button" class="blaze-prev"><span>Previous</span></button>
+      <button type="button" class="blaze-next"><span>Next</span></button>
+      <div class="blaze-pagination"></div>
+    </div>
+  ) : (
+    <section class="teaser-list" role="region" aria-label="Event results">
+      {items.map((item) => <EventTeaser {...item} includeStyles={false} />)}
+      {items.length === 0 && <p class="event-listing__empty">No events found.</p>}
+    </section>
+  )}
+  {showPagination && (
+    <nav class="pagination" aria-label="Pagination">
+      <ul>
+        {page > 1 && <li><a href={pageUrls[page - 2]} hx-get={partialPageUrls?.[page - 2]}
+          hx-target={partialPageUrls ? `#${id}` : undefined} hx-select={partialPageUrls ? `#${id}` : undefined}
+          hx-swap="outerHTML" hx-push-url={partialPageUrls ? 'true' : undefined}>« Prev</a></li>}
+        {pageUrls.map((url, index) => (
+          <li><a href={url} hx-get={partialPageUrls?.[index]} hx-target={partialPageUrls ? `#${id}` : undefined}
+            hx-select={partialPageUrls ? `#${id}` : undefined} hx-swap="outerHTML" hx-push-url={partialPageUrls ? 'true' : undefined} aria-current={index + 1 === page ? 'page' : undefined}
+            class:list={[index + 1 === page && 'is-current']}>{index + 1}</a></li>
+        ))}
+        {page < totalPages && <li><a href={pageUrls[page]} hx-get={partialPageUrls?.[page]}
+          hx-target={partialPageUrls ? `#${id}` : undefined} hx-select={partialPageUrls ? `#${id}` : undefined}
+          hx-swap="outerHTML" hx-push-url={partialPageUrls ? 'true' : undefined}>Next »</a></li>}
+      </ul>
+    </nav>
+  )}
+  {(isSlider || (showAction && variant !== 'paged-grid')) && (
+    <div class="actions">
+      {showAction && <div class="event-listing__action" data-editor-area={editorShell ? 'action' : undefined}><slot name="action" /></div>}
+      {isSlider && <nav class="blaze-slide-dots" aria-label="Slide navigation"></nav>}
+    </div>
+  )}
+</event-listing>
+<script>
+  import './event-listing.js';
+</script>

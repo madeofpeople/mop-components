@@ -1,0 +1,79 @@
+---
+import styles from './public-form.scss?url';
+import Field from './field.astro';
+
+export interface PublicFormField {
+  name: string;
+  label: string;
+  type: 'text' | 'email' | 'textarea' | 'select';
+  required?: boolean;
+  placeholder?: string;
+  min_length?: number;
+  group?: string;
+  allow_null?: boolean;
+  options?: { value: string; label: string }[];
+}
+
+export interface PublicFormConfig {
+  slug: string;
+  title: string;
+  submit_label: string;
+  success_message: string;
+  error_message: string;
+  validation_message?: string;
+  wait_message?: string;
+  sending_message?: string;
+  connection_message?: string;
+  generic_error_message?: string;
+  fields: PublicFormField[];
+}
+
+interface Props {
+  id: string;
+  form: PublicFormConfig;
+  action: string;
+  returnUrl: string;
+  loadStyles?: boolean;
+}
+
+const { id, form, action, returnUrl, loadStyles = true } = Astro.props;
+if (!/^[a-zA-Z][a-zA-Z0-9_-]*$/.test(id)) throw new Error('Public form requires a stable, unique ID.');
+if (!form.slug || !Array.isArray(form.fields) || !action || !returnUrl) throw new Error('Public form configuration, action and return URL are required.');
+const groups: { label: string; fields: PublicFormField[] }[] = [];
+for (const field of form.fields) {
+  const label = field.group || '';
+  const previous = groups.at(-1);
+  if (label && previous?.label === label) previous.fields.push(field);
+  else groups.push({ label, fields: [field] });
+}
+---
+{loadStyles && <link rel="stylesheet" href={styles} />}
+<public-form class="mop-public-form" data-config={JSON.stringify({
+  success: form.success_message, error: form.error_message, wait: form.wait_message,
+  sending: form.sending_message, connection: form.connection_message, generic: form.generic_error_message,
+})}>
+  <div class="mop-public-form__result" data-form-result aria-live="polite"></div>
+  <p class="mop-public-form__fallback" id={`${id}-success`} role="status">{form.success_message}</p>
+  <p class="mop-public-form__fallback" id={`${id}-invalid`} role="alert">{form.validation_message || 'Please check the form and try again.'}</p>
+  <p class="mop-public-form__fallback" id={`${id}-wait`} role="alert">{form.wait_message || 'Please wait a moment and try again.'}</p>
+  <p class="mop-public-form__fallback" id={`${id}-error`} role="alert">{form.error_message}</p>
+  <p class="mop-public-form__fallback" id={`${id}-uncertain`} role="alert">{form.connection_message || 'We could not confirm your submission. Please contact us before trying again.'}</p>
+  <form method="post" action={action} data-form-slug={form.slug}>
+    <div class="mop-public-form__honeypot" aria-hidden="true">
+      <label for={`${id}-hp`}>Leave this field empty</label>
+      <input id={`${id}-hp`} name="_hp" type="text" autocomplete="off" tabindex="-1" />
+    </div>
+    <input type="hidden" name="_started_at" value={Date.now()} data-started-at />
+    <input type="hidden" name="form_slug" value={form.slug} />
+    <input type="hidden" name="_mop_return_url" value={returnUrl} />
+    <input type="hidden" name="_mop_form_id" value={id} />
+    {groups.map((group) => (
+      group.label ? <fieldset class="mop-public-form__group"><legend>{group.label}</legend>{group.fields.map((field) => <Field field={field} id={id} />)}</fieldset>
+        : group.fields.map((field) => <Field field={field} id={id} />)
+    ))}
+    <button type="submit">{form.submit_label}</button>
+  </form>
+</public-form>
+<script>
+  import './public-form.js';
+</script>

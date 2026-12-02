@@ -1,0 +1,91 @@
+---
+import styles from './navigation.scss?url';
+
+export interface NavigationItem {
+  title: string;
+  href: string;
+  target?: string;
+  children?: NavigationItem[];
+}
+
+interface Props {
+  id: string;
+  items: NavigationItem[];
+  label?: string;
+  toggleLabel?: string;
+  loadStyles?: boolean;
+}
+
+const { id, items, label = 'Primary', toggleLabel = 'Toggle navigation', loadStyles = true } = Astro.props;
+if (!/^[a-zA-Z][a-zA-Z0-9_-]*$/.test(id) || !Array.isArray(items)) {
+  throw new Error('Navigation: a valid unique ID and items are required.');
+}
+const validate = (item: NavigationItem, child = false) => {
+  if (!item || typeof item.title !== 'string' || !item.title.trim() || typeof item.href !== 'string' || !item.href.trim()) {
+    throw new Error('Navigation: every item needs a title and URL.');
+  }
+  const url = new URL(item.href, Astro.url);
+  if (!['http:', 'https:', 'mailto:', 'tel:'].includes(url.protocol)) {
+    throw new Error('Navigation: unsupported link URL.');
+  }
+  if (item.children !== undefined && (!Array.isArray(item.children) || (child && item.children.length > 0))) {
+    throw new Error('Navigation: only one submenu level is supported.');
+  }
+  item.children?.forEach((entry) => validate(entry, true));
+};
+items.forEach((item) => validate(item));
+const path = (url: URL) => url.pathname.replace(/\/+$/, '') || '/';
+const current = (href: string) => {
+  const url = new URL(href, Astro.url);
+  return url.origin === Astro.url.origin && path(url) === path(Astro.url);
+};
+const inTree = (item: NavigationItem) => {
+  const url = new URL(item.href, Astro.url);
+  const itemPath = path(url);
+  return url.origin === Astro.url.origin && (current(item.href)
+    || (itemPath !== '/' && path(Astro.url).startsWith(`${itemPath}/`))
+    || Boolean(item.children?.some((child) => current(child.href))));
+};
+const rel = (target?: string) => target === '_blank' ? 'noopener noreferrer' : undefined;
+---
+{loadStyles && <link rel="stylesheet" href={styles} />}
+<nav-menu class="navigation">
+  <button class="nav_toggle" type="button" aria-label={toggleLabel} aria-controls={id} aria-expanded="false" hidden>
+    <svg aria-hidden="true" focusable="false" fill="currentColor" class="hamburger" viewBox="0 0 100 100">
+      <rect class="line top" width="80" height="10" x="10" y="25" rx="5"></rect>
+      <rect class="line middle" width="80" height="10" x="10" y="45" rx="5"></rect>
+      <rect class="line bottom" width="80" height="10" x="10" y="65" rx="5"></rect>
+    </svg>
+  </button>
+  <nav aria-label={label}>
+    <ul id={id}>
+      {items.map((item, index) => (
+        <li class:list={[inTree(item) && 'active']}>
+          <a href={item.href} target={item.target || undefined} rel={rel(item.target)}
+            aria-current={current(item.href) ? 'page' : inTree(item) ? 'location' : undefined}
+            class:list={[item.children?.length && 'has-subnav']}>{item.title}</a>
+          {item.children && item.children.length > 0 && (
+            <>
+              <button class="subnav__toggle" type="button" aria-controls={`${id}-submenu-${index}`}
+                aria-expanded="false" aria-label={`Toggle ${item.title} submenu`} hidden>
+                <svg viewBox="0 0 30.727 30.727" aria-hidden="true" focusable="false">
+                  <path d="M29.994,10.183L15.363,24.812L0.733,10.184c-0.977-0.978-0.977-2.561,0-3.536c0.977-0.977,2.559-0.976,3.536,0l11.095,11.093L26.461,6.647c0.977-0.976,2.559-0.976,3.535,0C30.971,7.624,30.971,9.206,29.994,10.183z" />
+                </svg>
+              </button>
+              <ul id={`${id}-submenu-${index}`} aria-label={`${item.title} submenu`}>
+                {item.children.map((child) => (
+                  <li><a href={child.href} target={child.target || undefined} rel={rel(child.target)}
+                    aria-current={current(child.href) ? 'page' : undefined}>{child.title}</a></li>
+                ))}
+              </ul>
+            </>
+          )}
+        </li>
+      ))}
+      {Astro.slots.has('utility') && <li class="navigation__utility"><slot name="utility" /></li>}
+    </ul>
+  </nav>
+</nav-menu>
+<script>
+  import './navigation.js';
+</script>

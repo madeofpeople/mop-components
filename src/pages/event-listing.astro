@@ -1,0 +1,12 @@
+---
+import EventListing from '../components/event-listing/event-listing.astro';
+const items = [{
+  href: '/events/example', title: 'Example event', startLabelDate: 'Jan 1, 2030',
+  startLabelTime: '8:00 AM', startDateTime: '2030-01-01T08:00:00Z',
+  featuredImage: { src: '/example.jpg', alt: 'Example image', width: 900, height: 1200 },
+}];
+---
+<EventListing id="event-listing" editorShell countLabel="1 event" items={items}>
+  <h2 slot="heading">Events</h2>
+  <a slot="action" href="/events/" class="button">View all</a>
+</EventListing>

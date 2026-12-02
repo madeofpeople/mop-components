@@ -1,0 +1,35 @@
+---
+import { formatPressDate } from './date.js';
+import styles from './press-item.scss?url';
+
+interface Props {
+  date?: string;
+  fallbackDate?: string;
+  title?: string;
+  source?: string;
+  sourceUrl?: string;
+  class?: string;
+  editorShell?: boolean;
+  loadStyles?: boolean;
+}
+
+const {
+  date = '', fallbackDate = '', title = '', source = '', sourceUrl = '',
+  class: className, editorShell = false, loadStyles = true,
+} = Astro.props;
+for (const value of [date, fallbackDate, title, source, sourceUrl]) {
+  if (typeof value !== 'string') throw new Error('Press item: fields must be strings.');
+}
+const dateLabel = formatPressDate(date) ?? fallbackDate;
+if (sourceUrl && !['http:', 'https:'].includes(new URL(sourceUrl, 'https://example.invalid').protocol)) {
+  throw new Error('Press item: invalid source URL.');
+}
+---
+{loadStyles && <link rel="stylesheet" href={styles} />}
+<article data-component="mop/press-item" data-editor-root={editorShell ? '' : undefined} class:list={['press-item', className]}>
+  {(dateLabel || editorShell) && <time datetime={date || undefined} data-editor-bind={editorShell ? 'date' : undefined}>{dateLabel}</time>}
+  {(title || editorShell) && <h3 data-editor-bind={editorShell ? 'title' : undefined}>{title}</h3>}
+  {(source || editorShell) && <p>— {editorShell ? <span class="source" data-editor-bind="source"></span>
+    : sourceUrl ? <a class="source" href={sourceUrl} target="_blank" rel="noopener noreferrer">{source}</a>
+    : <span class="source">{source}</span>}</p>}
+</article>

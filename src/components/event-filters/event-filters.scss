@@ -1,0 +1,49 @@
+@use '../button/button-rules';
+
+.event-filters {
+  display: block;
+  margin-block: 1rem;
+  padding: 1rem;
+  background: var(--color-filters-panel, #f3f3f3);
+  color: var(--color-filter-text, #222);
+
+  form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 1rem;
+  }
+
+  fieldset {
+    border: 0;
+    margin: 0;
+    padding: 0;
+  }
+
+  label, legend {
+    font-size: .925rem;
+  }
+
+  .event-filters__date label, .event-filters__range label {
+    display: inline-block;
+    margin-right: .5rem;
+  }
+
+  .event-filters__type select, .event-filters__order select {
+    display: block;
+  }
+
+  .event-filters__actions {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+  }
+
+  button {
+    @include button-rules.standard;
+  }
+
+  .event-filters__error {
+    color: var(--color-error, #a21d1d);
+  }
+}

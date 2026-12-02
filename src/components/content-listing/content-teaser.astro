@@ -1,0 +1,27 @@
+---
+import Image from '../image/image.astro';
+import type { ImageData } from '../image/image.astro';
+
+export interface ContentTeaserItem {
+  href: string;
+  title: string;
+  dateLabel?: string;
+  dateTime?: string;
+  excerptHtml?: string;
+  featuredImage?: Pick<ImageData, 'src' | 'alt' | 'width' | 'height' | 'srcset' | 'sizes'> | null;
+}
+
+interface Props extends ContentTeaserItem {}
+const { href, title, dateLabel = '', dateTime = '', excerptHtml = '', featuredImage = null } = Astro.props;
+---
+<article class="content-teaser">
+  <a href={href}>
+    {featuredImage ? <Image {...featuredImage} class="content-teaser__image" loadStyles={false} />
+      : <div class="content-teaser__placeholder" aria-hidden="true"></div>}
+    {dateLabel && <time class="content-teaser__date" datetime={dateTime || undefined}>{dateLabel}</time>}
+    <div class="content-teaser__content">
+      <h3 class="content-teaser__title">{title}</h3>
+      {excerptHtml && <div class="content-teaser__excerpt" set:html={excerptHtml} />}
+    </div>
+  </a>
+</article>

@@ -1,0 +1,46 @@
+.announcement-tout {
+  position: relative;
+  margin: 0 0 3rem;
+  padding: 1rem;
+  background: var(--color-text, #222);
+  color: var(--color-page-bg, #fff);
+}
+
+.announcement-tout__toast {
+  position: relative;
+  top: -1.75rem;
+  display: inline-block;
+  margin: 0;
+  padding: 0 .5rem;
+  background: var(--color-link, #145da0);
+  color: #fff;
+  font-family: var(--font-impact-label-reversed, monospace);
+  font-size: 1.5rem;
+  font-weight: 400;
+}
+
+.announcement-tout__content > :is(h1, h2, h3, h4, h5, h6) { margin: 0; font-size: 2rem; }
+.announcement-tout__content { padding: 0 .5rem .5rem; }
+.announcement-tout:has(.announcement-tout__toast) .announcement-tout__content { margin-top: -1.75rem; }
+
+.announcement-tout--secondary {
+  border: 2px solid var(--color-accent--secondary, #145da0);
+  background: var(--color-page-bg, #fff);
+  color: var(--color-text, #222);
+}
+
+.announcement-tout--secondary .announcement-tout__toast {
+  background: var(--color-accent--secondary, #145da0);
+  color: var(--color-page-bg, #fff);
+}
+
+.announcement-tout--secondary :is(.wp-block-button, .wp-block-button__link, .button) {
+  box-sizing: border-box;
+  width: 100%;
+  text-align: center;
+}
+
+@media (min-width: 64rem) {
+  .announcement-tout__toast { left: 1rem; max-width: 80%; }
+  .announcement-tout__content { padding: 0 1rem; }
+}

@@ -1,0 +1,20 @@
+---
+import Image, { type ImageData } from '../image/image.astro';
+import styles from './sidebar-tout.scss?url';
+
+interface Props {
+  image?: ImageData;
+  class?: string;
+  editorShell?: boolean;
+  loadStyles?: boolean;
+}
+
+const {
+  image, class: className, editorShell = false, loadStyles = true,
+} = Astro.props;
+---
+{loadStyles && <link rel="stylesheet" href={styles} />}
+<aside data-component="mop/sidebar-tout" data-editor-root={editorShell ? '' : undefined} class:list={['sidebar-tout', className]}>
+  {image && <Image {...image} figure class="sidebar-tout__figure" editorBind={editorShell ? 'image' : undefined} loadStyles={loadStyles} />}
+  <div class="sidebar-tout__content"><slot /></div>
+</aside>

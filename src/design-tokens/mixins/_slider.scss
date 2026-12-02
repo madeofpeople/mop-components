@@ -1,0 +1,205 @@
+@use "./visibility";
+@use "../breakpoints";
+@use '../../components/button/button-rules' as buttons;
+
+@mixin slide-count($attribute) {
+    @each $count in 1, 2, 3, 3.5, 4, 5, 6 {
+        &[#{$attribute}="#{$count}"] {
+            --slides-to-show: #{$count};
+        }
+    }
+}
+
+@mixin slider {
+
+    --slides-to-show: 1;
+    --slide-gap: 1rem;
+    direction: ltr;
+
+    .blaze-container {
+        position: relative;
+    }
+
+    .blaze-track-container {
+    }
+
+    .blaze-track {
+        display: flex;
+        gap: var(--slide-gap);
+        box-sizing: border-box;
+        will-change: transform;
+        touch-action: pan-y;
+        --slide-width: calc(
+            (100% - (var(--slides-to-show) - 1) * var(--slide-gap)) /
+            var(--slides-to-show)
+        );
+    }
+
+    .blaze-track > * {
+        box-sizing: border-box;
+        width: var(--slide-width);
+        flex-shrink: 0;
+    }
+
+    @include slide-count(data-slides-per-page);
+
+    @media (min-width: breakpoints.get(xs)) {
+        @include slide-count(data-slides-per-page-xs);
+    }
+
+    @media (min-width: breakpoints.get(sm)) {
+        @include slide-count(data-slides-per-page-sm);
+    }
+
+    @media (min-width: breakpoints.get(md)) {
+        @include slide-count(data-slides-per-page-md);
+    }
+
+    @media (min-width: breakpoints.get(lg)) {
+        @include slide-count(data-slides-per-page-lg);
+    }
+
+    // Teaser max-width/height would leave slides narrower than blaze's computed
+    // width, so neighbouring slides peek in.
+    .blaze-track > * {
+        max-width: none;
+        max-height: none;
+    }
+
+    .actions {
+        display: flex;
+        padding: 0.5rem 0;
+        .button {
+            @include buttons.standard;
+        }
+    }
+
+    .blaze-slide-dots {
+        display: flex;
+        flex-grow: 2;
+        justify-content: center;
+        align-items: center;
+        gap: 0.75rem;
+        padding-top: 1.5rem;
+        padding-bottom: 0.5rem;
+    }
+
+    button.blaze-slide-dot {
+        box-sizing: border-box;
+        width: 0.875rem;
+        height: 0.875rem;
+        display: inline-block;
+        border-radius: 50%;
+        border: 2px var(--color-gray-4, #888) solid;
+        background: var(--color-gray-4, #888);
+        outline: none;
+        padding: 0;
+        cursor: pointer;
+
+        @media(min-width: breakpoints.get(md)) {
+            width: 0.625rem;
+            height: 0.625rem;
+        }
+    }
+
+    button.blaze-slide-dot:hover,
+    button.blaze-slide-dot.active,
+    button.blaze-slide-dot.is-active {
+        background: var(--color-text, #1a1a1a);
+        border: 2px var(--color-text, #1a1a1a) solid;
+    }
+
+    @include arrows;
+
+    @media (min-width: breakpoints.get(md)) {
+        margin-left: -2rem;
+        margin-right: -2rem;
+    }
+}
+
+@mixin arrows {
+    .blaze-prev,
+    .blaze-next {
+
+        position: absolute;
+        top: 40%;
+        background-color: var(--color-link, #145da0);
+        color: var(--color-page-bg, #fff);
+        width: 3rem;
+        height: 3rem;
+        border: 0;
+        padding: 0;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+        overflow: hidden;
+
+        span {
+            @include visibility.sr-only;
+        }
+
+        &::after {
+            display: block;
+            width: 3rem;
+            height: 3rem;
+            font-size: 3rem;
+            font-weight: 500;
+            line-height: 0.875;
+            text-align: center;
+        }
+    }
+
+    .blaze-prev:hover,
+    .blaze-prev:focus-visible,
+    .blaze-next:hover,
+    .blaze-next:focus-visible {
+        background-color: var(--color-text, #1a1a1a);
+        box-shadow: 1px 1px 4px #00000066; 
+    }
+
+    .blaze-prev {
+        left: 0;
+        &::after {
+            content: '‹';
+        }
+    }
+
+    .blaze-next {
+        right: 0;
+        &::after {
+            content: '›';
+        }
+    }
+
+    @media (min-width: breakpoints.get(sm)) {
+
+        .blaze-prev,
+        .blaze-next {
+            width: 3rem;
+            height: 3rem;
+
+            &::after {
+                display: block;
+                width: 3rem;
+                height: 3rem;
+                font-size: 3rem;
+            }
+        }
+    }
+
+    @media (min-width: breakpoints.get(md)) {
+        .blaze-prev {
+            left: -0.75rem;
+            &:hover {
+                left: 0;
+            }
+        }
+
+        .blaze-next {
+            right: -0.75rem;
+            &:hover {
+                right: 0rem;
+            }
+        }
+    }
+}

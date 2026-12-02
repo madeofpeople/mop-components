@@ -1,0 +1,8 @@
+.press-item {
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid var(--color-group-bg--dark, #777);
+  padding-bottom: 1rem;
+}
+
+.press-item :is(h2, h3) { margin: .75rem 0 .25rem; }
+.press-item p { margin: 0; }

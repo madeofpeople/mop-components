@@ -1,0 +1,63 @@
+---
+import styles from './event-filters.scss?url';
+
+export interface EventFiltersProps {
+  id: string;
+  pageKey: string;
+  action: string;
+  names: { date: string; type: string; order: string; after: string; before: string };
+  date: string;
+  type: string;
+  order: string;
+  after: string;
+  before: string;
+  types: { value: string; label: string }[];
+  preserved?: { name: string; value: string }[];
+  clearUrl: string;
+  error?: string;
+  htmx?: boolean;
+}
+
+interface Props extends EventFiltersProps {}
+
+const { id, pageKey, action, names, date, type, order, after, before, types, preserved = [], clearUrl, error, htmx = false } = Astro.props;
+---
+<link rel="stylesheet" href={styles} />
+<event-filters class="event-filters" data-page-key={pageKey}>
+  {error && <p class="event-filters__error" role="alert">{error}</p>}
+  <form method="get" action={action} aria-controls={id} hx-get={htmx ? action : undefined}
+    hx-target={htmx ? `#${id}` : undefined} hx-select={htmx ? `#${id}` : undefined}
+    hx-swap={htmx ? 'outerHTML' : undefined} hx-push-url={htmx ? 'true' : undefined}>
+    {preserved.map(({ name, value }) => <input type="hidden" data-filter-preserved name={name} value={value} />)}
+    <fieldset class="event-filters__date">
+      <legend>Show</legend>
+      <label><input type="radio" name={names.date} value="upcoming" checked={date === 'upcoming'} /> Upcoming</label>
+      <label><input type="radio" name={names.date} value="past" checked={date === 'past'} /> Past</label>
+      <label><input type="radio" name={names.date} value="all" checked={date === 'all'} /> All</label>
+    </fieldset>
+    <label class="event-filters__type">Event type
+      <select name={names.type}>
+        <option value="" selected={type === ''}>All types</option>
+        {types.map((option) => <option value={option.value} selected={type === option.value}>{option.label}</option>)}
+      </select>
+    </label>
+    <fieldset class="event-filters__range">
+      <legend>Date range</legend>
+      <label>From <input type="date" name={names.after} value={after} /></label>
+      <label>Through <input type="date" name={names.before} value={before} /></label>
+    </fieldset>
+    <label class="event-filters__order">Order
+      <select name={names.order}>
+        <option value="asc" selected={order === 'asc'}>Ascending</option>
+        <option value="desc" selected={order === 'desc'}>Descending</option>
+      </select>
+    </label>
+    <div class="event-filters__actions">
+      <button type="submit">Apply filters</button>
+      <a class="event-filters__clear" href={clearUrl}>Clear filters</a>
+    </div>
+  </form>
+</event-filters>
+<script>
+  import './event-filters.js';
+</script>

@@ -1,0 +1,42 @@
+---
+import Image, { type ImageData } from '../image/image.astro';
+import styles from './hero.scss?url';
+
+interface Props {
+  image?: ImageData;
+  variant?: 'default' | 'short' | 'thin';
+  class?: string;
+  loadStyles?: boolean;
+  editorShell?: boolean;
+}
+
+const { image, variant = 'default', class: className, loadStyles = true, editorShell = false } = Astro.props;
+if (!['default', 'short', 'thin'].includes(variant)) {
+  throw new Error(`Hero: unsupported variant "${variant}".`);
+}
+const variants = Object.values(image?.variants ?? {}).sort((a, b) => a.width - b.width);
+const preferred = image?.variants?.large ?? image?.variants?.full;
+const widths = new Set<number>();
+const srcset = variants.filter((size) => {
+  if (widths.has(size.width)) return false;
+  widths.add(size.width);
+  return true;
+}).map((size) => `${size.src} ${size.width}w`).join(', ');
+const heroImage = image ? {
+  ...image,
+  ...(preferred ? { src: preferred.src, width: preferred.width, height: preferred.height } : {}),
+  srcset: srcset || image.srcset,
+  sizes: srcset ? '100vw' : image.sizes,
+} : undefined;
+---
+{loadStyles && <link rel="stylesheet" href={styles} />}
+<div data-component="mop/hero" data-editor-root={editorShell ? '' : undefined} class:list={['mop-hero', variant !== 'default' && `mop-hero--${variant}`, className]}>
+  <div class="mop-hero__image-wrapper">
+    <slot name="image">
+      {heroImage && <Image {...heroImage} class="mop-hero__image" loading="eager" loadStyles={false} />}
+    </slot>
+  </div>
+  <div class="mop-hero__content-wrapper">
+    <div class="mop-hero__content"><slot /></div>
+  </div>
+</div>

@@ -1,0 +1,9 @@
+---
+import Navigation from '../components/navigation/navigation.astro';
+---
+<Navigation id="primary-navigation" items={[
+  { title: 'Home', href: '/' },
+  { title: 'About', href: '/about/', children: [
+    { title: 'Visit', href: '/about/visit/' },
+  ] },
+]} />

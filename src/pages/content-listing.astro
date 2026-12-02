@@ -1,0 +1,8 @@
+---
+import ContentListing from '../components/content-listing/content-listing.astro';
+import { items } from '../components/content-listing/content-listing.fixture.js';
+---
+<ContentListing id="content-listing" editorShell countLabel="2 items" items={items}>
+  <h2 slot="heading">Content</h2>
+  <a slot="action" href="/articles/" class="button">View all</a>
+</ContentListing>

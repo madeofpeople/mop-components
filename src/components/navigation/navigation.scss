@@ -1,0 +1,123 @@
+@use "../../design-tokens/breakpoints";
+
+nav-menu.navigation {
+  display: block;
+  box-sizing: border-box;
+  --navigation-desktop: 0;
+  z-index: 4000;
+
+  [hidden] {
+    display: none !important;
+  }
+
+  .nav_toggle {
+    position: fixed;
+    top: 1.2rem;
+    right: 1.25rem;
+    z-index: 21000;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 0.25rem solid var(--color-text, #222);
+    border-radius: 50%;
+    background: var(--color-page-bg, #fff);
+    color: var(--color-text, #222);
+    cursor: pointer;
+
+    svg { width: 80%; height: 80%; }
+    .line {
+      transform-box: fill-box;
+      transform-origin: center;
+      transition: transform 150ms ease, opacity 150ms linear;
+    }
+    &[aria-expanded="true"] {
+      .top { transform: translateY(20px) rotate(45deg); }
+      .middle { opacity: 0; }
+      .bottom { transform: translateY(-20px) rotate(-45deg); }
+    }
+  }
+
+  nav ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  nav li { position: relative; }
+
+  nav a {
+    display: block;
+    box-sizing: border-box;
+    padding: 0.5rem 1rem;
+    color: var(--color-gray--lightest, #fff);
+    background: var(--color-nav-link, #333);
+    font-family: var(--font-impact-label-reversed, inherit);
+    font-size: 2rem;
+    text-decoration: none;
+  }
+
+  nav a:hover,
+  nav a:focus-visible,
+  nav li.active > a {
+    color: var(--color-page-bg, #fff);
+    background: var(--color-nav-link-hover, #555);
+  }
+
+  nav ul ul a { padding-left: 3.5rem; }
+  nav a.has-subnav { padding-right: 3rem; }
+
+  .subnav__toggle {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 3rem;
+    height: 3rem;
+    padding: 0.75rem;
+    border: 0;
+    color: var(--color-gray--lightest, #fff);
+    background: var(--color-accent-primary--dark, #444);
+    cursor: pointer;
+
+    svg { display: block; width: 100%; height: 100%; fill: currentColor; }
+    &[aria-expanded="true"] svg { transform: rotate(180deg); }
+  }
+
+  &.is-upgraded .subnav__toggle[aria-expanded="false"] + ul { display: none; }
+
+  @media (max-width: (breakpoints.get(sm) - 0.02px)) {
+    &.is-upgraded nav {
+      position: fixed;
+      top: 0;
+      right: 0;
+      z-index: 4000;
+      box-sizing: border-box;
+      width: 100%;
+      height: 100dvh;
+      overflow-y: auto;
+      padding: 2rem;
+      background: var(--color-nav-bg, #222);
+    }
+    &.is-upgraded .nav_toggle[aria-expanded="false"] + nav { display: none; }
+  }
+
+  @media (min-width: breakpoints.get(sm)) {
+    --navigation-desktop: 1;
+    .nav_toggle { display: none; }
+    nav > ul {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    nav a { font-size: 1.25rem; }
+    .subnav__toggle { height: 100%; }
+    &.is-upgraded nav ul ul {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      z-index: 350;
+      min-width: 300px;
+      width: max-content;
+    }
+    nav ul ul a { padding-left: 1rem; }
+  }
+}

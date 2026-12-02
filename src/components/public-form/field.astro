@@ -1,0 +1,19 @@
+---
+import type { PublicFormField } from './public-form.astro';
+
+const { field, id } = Astro.props as { field: PublicFormField; id: string };
+const inputId = `${id}-${field.name}`;
+---
+<div class="mop-public-form__field" data-form-field-type={field.type}>
+  <label for={inputId}>{field.label}</label>
+  {field.type === 'textarea' ? (
+    <textarea id={inputId} name={field.name} required={field.required} placeholder={field.placeholder || undefined} minlength={field.min_length || undefined}></textarea>
+  ) : field.type === 'select' ? (
+    <select id={inputId} name={field.name} required={field.required}>
+      {field.allow_null && <option value="">Select...</option>}
+      {(field.options || []).map((option) => <option value={option.value}>{option.label}</option>)}
+    </select>
+  ) : (
+    <input id={inputId} name={field.name} type={field.type} required={field.required} placeholder={field.placeholder || undefined} minlength={field.min_length || undefined} />
+  )}
+</div>

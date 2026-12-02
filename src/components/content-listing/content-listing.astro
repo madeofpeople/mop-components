@@ -1,0 +1,70 @@
+---
+import EventTeaser, { type EventTeaserItem } from '../event-teaser/event-teaser.astro';
+import ContentTeaser, { type ContentTeaserItem } from './content-teaser.astro';
+import styles from './content-listing.scss?url';
+import eventStyles from '../event-teaser/event-teaser.scss?url';
+
+export type ContentListingItem =
+  | { kind: 'event'; card: EventTeaserItem }
+  | { kind: 'content'; card: ContentTeaserItem };
+
+interface Props {
+  id: string;
+  items: ContentListingItem[];
+  class?: string;
+  showHeading?: boolean;
+  showAction?: boolean;
+  editorShell?: boolean;
+  countLabel?: string;
+  variant?: 'grid' | 'slider';
+  gridColumns?: 'grid-3' | 'grid-4';
+  slidesPerPage?: number;
+  slidesPerPageXs?: number;
+  slidesPerPageSm?: number;
+  slidesPerPageMd?: number;
+  slidesPerPageLg?: number;
+}
+
+const {
+  id, items, class: className, showHeading = Astro.slots.has('heading'),
+  showAction = Astro.slots.has('action'), editorShell = false, countLabel = '', variant = 'grid', gridColumns = 'grid-4',
+  slidesPerPage = 1, slidesPerPageXs = 2, slidesPerPageSm = 3, slidesPerPageMd = 3, slidesPerPageLg = 4,
+} = Astro.props;
+if (!/^[a-zA-Z][a-zA-Z0-9_-]*$/.test(id) || !Array.isArray(items) || !['grid', 'slider'].includes(variant)) {
+  throw new Error('Content listing: invalid ID, items, or layout.');
+}
+const slider = variant === 'slider';
+---
+<link rel="stylesheet" href={styles} />
+<link rel="stylesheet" href={eventStyles} />
+<content-listing id={id} data-component="mop/content-listing"
+  data-slides-per-page={slidesPerPage} data-slides-per-page-xs={slidesPerPageXs}
+  data-slides-per-page-sm={slidesPerPageSm} data-slides-per-page-md={slidesPerPageMd}
+  data-slides-per-page-lg={slidesPerPageLg}
+  class:list={['content-listing', className, slider ? 'blaze-slider' : 'card-grid', !slider && gridColumns]}>
+  {showHeading && <div class="content-listing__heading" data-editor-area={editorShell ? 'heading' : undefined}><slot name="heading" /></div>}
+  {countLabel && <p class="content-listing__count">{countLabel}</p>}
+  {slider ? (
+    <div class="blaze-container">
+      <div class="blaze-track-container">
+        <section class="teaser-list blaze-track" role="region" aria-label="Content results">
+          {items.map((item) => item.kind === 'event' ? <EventTeaser {...item.card} includeStyles={false} /> : <ContentTeaser {...item.card} />)}
+        </section>
+      </div>
+      <button type="button" class="blaze-prev"><span>Previous</span></button>
+      <button type="button" class="blaze-next"><span>Next</span></button>
+      <div class="blaze-pagination"></div>
+    </div>
+  ) : (
+    <section class="teaser-list" role="region" aria-label="Content results">
+      {items.map((item) => item.kind === 'event' ? <EventTeaser {...item.card} includeStyles={false} /> : <ContentTeaser {...item.card} />)}
+    </section>
+  )}
+  {(slider || showAction) && <div class="actions">
+    {slider && <nav class="blaze-slide-dots" aria-label="Slide navigation"></nav>}
+    {showAction && <div class="content-listing__action" data-editor-area={editorShell ? 'action' : undefined}><slot name="action" /></div>}
+  </div>}
+</content-listing>
+<script>
+  import './content-listing.js';
+</script>

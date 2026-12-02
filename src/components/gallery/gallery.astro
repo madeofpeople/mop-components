@@ -1,0 +1,78 @@
+---
+import stylesHref from './gallery.scss?url';
+import photoSwipeStyles from 'photoswipe/style.css?url';
+import Image from '../image/image.astro';
+import type { ImageData } from '../image/image.astro';
+
+export type GalleryImage = ImageData;
+
+interface Props {
+  items?: GalleryImage[];
+  variant?: 'default' | 'slider' | 'captioned' | 'paged-grid' | 'masonry';
+  itemsPerPage?: number;
+  class?: string;
+  editorShell?: boolean;
+  loadStyles?: boolean;
+}
+
+const { items = [], variant = 'slider', itemsPerPage: requested = 8, class: className = '', editorShell = false, loadStyles = true } = Astro.props;
+if (!['default', 'slider', 'captioned', 'paged-grid', 'masonry'].includes(variant)) {
+  throw new Error('Gallery: invalid variant.');
+}
+const itemsPerPage = Math.max(8, Math.min(24, Number.isFinite(requested) ? Math.floor(requested) : 8));
+const usesSlider = variant !== 'paged-grid' && variant !== 'masonry';
+const images = items.map((item) => {
+  const display = (usesSlider ? item.variants?.large : item.variants?.medium) ?? item.variants?.full;
+  const lightbox = item.variants?.large ?? item.variants?.full;
+  return {
+    ...item,
+    ...(display ? { ...display, srcset: undefined, sizes: undefined } : {}),
+    ...(lightbox ? {
+      lightboxSrc: lightbox.src,
+      lightboxWidth: lightbox.width,
+      lightboxHeight: lightbox.height,
+    } : {}),
+  };
+});
+---
+{loadStyles && <link rel="stylesheet" href={stylesHref} />}
+{loadStyles && <link rel="stylesheet" href={photoSwipeStyles} />}
+<gallery-listing class:list={['gallery', !editorShell && usesSlider && 'blaze-slider', !editorShell && `gallery--${variant}`, !editorShell && 'gallery--nav-page', className]}
+  data-variant={variant} data-navigation-mode="page" data-items-per-page={itemsPerPage}
+  data-editor-root={editorShell ? '' : undefined}>
+  <div class:list={{ 'blaze-container': usesSlider }} data-editor-bind={editorShell ? 'container' : undefined}>
+    <div class:list={{ 'blaze-track-container': usesSlider }} data-editor-bind={editorShell ? 'viewport' : undefined}>
+      <div class:list={['images', usesSlider && 'blaze-track']} data-editor-bind={editorShell ? 'track' : undefined}>
+        <slot>
+          {images.map((item) => (
+            <div class="gallery-item">
+              <Image {...item} class={['gallery__image', item.class].filter(Boolean).join(' ')}
+                figure loadStyles={false} />
+            </div>
+          ))}
+        </slot>
+      </div>
+    </div>
+    {(usesSlider || editorShell) && <button type="button" class="blaze-prev" data-editor-bind={editorShell ? 'previous' : undefined}><span>Previous</span></button>}
+    {(usesSlider || editorShell) && <button type="button" class="blaze-next" data-editor-bind={editorShell ? 'next' : undefined}><span>Next</span></button>}
+    {(usesSlider || editorShell) && <div class="blaze-pagination" data-editor-bind={editorShell ? 'pagination' : undefined}></div>}
+  </div>
+  {(usesSlider || editorShell) && <nav class="blaze-slide-dots" aria-label="Slide navigation" data-editor-bind={editorShell ? 'dots' : undefined}>
+    <template data-gallery-template="dot" data-editor-repeat={editorShell ? 'dots' : undefined}>
+      <button type="button" class="blaze-slide-dot" data-editor-bind={editorShell ? 'button' : undefined}></button>
+    </template>
+  </nav>}
+  {(variant === 'paged-grid' || editorShell) && <nav class="gallery-pagination" aria-label="Gallery pagination" hidden={!editorShell} data-editor-bind={editorShell ? 'pages' : undefined}>
+    <ul>
+      <li><button type="button" aria-label="Previous page" data-editor-bind={editorShell ? 'previous-page' : undefined}>« Prev</button></li>
+      <template data-gallery-template="page" data-editor-repeat={editorShell ? 'pages' : undefined}>
+        <li><button type="button" data-editor-bind={editorShell ? 'button' : undefined}></button></li>
+      </template>
+      <li><button type="button" aria-label="Next page" data-editor-bind={editorShell ? 'next-page' : undefined}>Next »</button></li>
+    </ul>
+  </nav>}
+  <template data-gallery-template="item"><div class="gallery-item"></div></template>
+</gallery-listing>
+<script>
+  import './gallery.js';
+</script>
